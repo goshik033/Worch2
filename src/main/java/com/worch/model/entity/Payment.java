@@ -43,8 +43,10 @@ public class Payment {
     @Column(nullable = false)
     private PaymentStatusEnum status;
 
+    @Column(length = 1000)
     private String description;
 
+    @Column(name="client_email",nullable = false)
     private String clientEmail;
 
     @Column(columnDefinition = "jsonb")
@@ -52,13 +54,17 @@ public class Payment {
     private PaymentMetadata metadata;
 
     @CreationTimestamp
+    @Column(name="created_at",nullable = false,updatable = false)
     private OffsetDateTime createdAt;
 
     @UpdateTimestamp
+    @Column(name="updated_at",nullable = false)
     private OffsetDateTime updatedAt;
 
+    @Column(name="paid_at")
     private OffsetDateTime paidAt;
 
+    @Column(name="cancelled_at")
     private OffsetDateTime cancelledAt;
 }
 

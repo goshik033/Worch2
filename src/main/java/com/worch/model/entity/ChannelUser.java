@@ -22,7 +22,6 @@ public class ChannelUser {
 
     @Id
     @GeneratedValue
-    @Column(columnDefinition = "UUID", updatable = false, nullable = false)
     private UUID id;
 
     @ManyToOne(fetch = FetchType.LAZY)

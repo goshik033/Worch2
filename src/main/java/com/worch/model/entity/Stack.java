@@ -1,42 +1,46 @@
 package com.worch.model.entity;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
-import lombok.Getter;
-import lombok.Setter;
-import lombok.extern.slf4j.Slf4j;
+import jakarta.persistence.*;
+import lombok.*;
+import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.OffsetDateTime;
 import java.util.UUID;
 
-@Slf4j
 @Entity
 @Table(name = "stack")
 @Getter
 @Setter
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 public class Stack {
 
     @Id
-    @Column(columnDefinition = "UUID")
+    @GeneratedValue
     private UUID id;
 
-    @Column(length = 255)
+    @Column(nullable = false, length = 300)
     private String title;
 
-    @Column(columnDefinition = "TEXT")
+    @Column(nullable = false, length = 2000)
     private String description;
 
-    @Column(name = "creator_id", columnDefinition = "UUID")
-    private UUID creatorId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "creator_id", nullable = false)
+    private User creator;
 
-    @Column(name = "is_quiz")
-    private Boolean isQuiz;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "channel_id", nullable = false)
+    private Channel channel;
 
-    @Column
-    private Boolean published;
+    @Column(name = "is_quiz", nullable = false)
+    private boolean isQuiz;
 
-    @Column(name = "created_at", columnDefinition = "TIMESTAMP WITH TIME ZONE")
+    @Column(name = "is_published", nullable = false)
+    private boolean isPublished;
+
+    @CreationTimestamp
+    @Column(name = "created_at", nullable = false, updatable = false)
     private OffsetDateTime createdAt;
 }

@@ -1,31 +1,33 @@
 package com.worch.model.entity;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
-import lombok.Getter;
-import lombok.Setter;
-import lombok.extern.slf4j.Slf4j;
+import jakarta.persistence.*;
+import lombok.*;
 
+import java.math.BigDecimal;
 import java.util.UUID;
 
-@Slf4j
 @Entity
 @Getter
 @Setter
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 @Table(name = "expert_profile")
 public class ExpertProfile {
     @Id
+    @GeneratedValue
     private UUID id;
 
-    @Column(name = "user_id")
-    private UUID userId;
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", nullable = false, unique = true)
+    private User user;
 
-    @Column(name = "is_incognito")
-    private Boolean isIncognito;
+    @Column(name = "is_incognito", nullable = false)
+    private boolean isIncognito;
 
-    private Integer price;
+    @Column(nullable = false, precision = 10, scale = 2)
+    private BigDecimal price;
 
-    private Float rating;
+    @Column(nullable = false, precision = 3, scale = 2)
+    private BigDecimal rating;
 }

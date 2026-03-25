@@ -2,21 +2,15 @@ package com.worch.model.entity;
 
 
 import com.worch.model.enums.ChoiceStatus;
-import com.worch.model.enums.converter.ChoiceStatusConverter;
-import jakarta.persistence.Column;
-import jakarta.persistence.Convert;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
-import java.time.ZonedDateTime;
-import java.util.UUID;
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
+
+import java.time.OffsetDateTime;
+import java.util.UUID;
 
 
 @AllArgsConstructor
@@ -27,31 +21,37 @@ import org.hibernate.annotations.CreationTimestamp;
 @Setter
 public class Choice {
 
-  @Id
-  @GeneratedValue(strategy = GenerationType.UUID)
-  @Column(updatable = false, nullable = false, name = "id")
-  private UUID id;
+    @Id
+    @GeneratedValue
+    private UUID id;
 
-  private UUID creatorId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "creator_id", nullable = false)
+    private User creator;
 
-  private UUID channelId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "channel_id")
+    private Channel channel;
 
-  @Column(length = 300)
-  private String title;
+    @Column(nullable = false, length = 300)
+    private String title;
 
-  @Column(columnDefinition = "TEXT")
-  private String description;
+    @Column(length = 1000)
+    private String description;
 
-//  private byte[] image;
+    @Column(name = "image_url", length = 1000)
+    private String imageUrl;
 
-  @Column(name = "is_personal")
-  private boolean personal;
+    @Column(name = "is_personal", nullable = false)
+    private boolean personal;
 
-  @Convert(converter = ChoiceStatusConverter.class)
-  private ChoiceStatus status;
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private ChoiceStatus status;
 
-  private ZonedDateTime deadline;
+    private OffsetDateTime deadline;
 
-  @CreationTimestamp
-  private ZonedDateTime createdAt;
+    @CreationTimestamp
+    @Column(name = "created_at", nullable = false, updatable = false)
+    private OffsetDateTime createdAt;
 }

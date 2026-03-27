@@ -6,7 +6,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.Builder;
-
 import java.util.UUID;
 
 @Entity
@@ -19,7 +18,6 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ChannelUser {
-
     @Id
     @GeneratedValue
     private UUID id;

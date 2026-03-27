@@ -2,7 +2,6 @@ package com.worch.model.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-
 import java.util.UUID;
 
 @Entity
@@ -19,7 +18,6 @@ import java.util.UUID;
                 name = "uk_stack_choice",
                 columnNames = {"stack_id", "choice_id"})})
 public class StackItem {
-
     @Id
     @GeneratedValue
     private UUID id;
@@ -34,5 +32,4 @@ public class StackItem {
 
     @Column(nullable = false)
     private int position;
-
 }

@@ -8,7 +8,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
-
 import java.time.OffsetDateTime;
 import java.util.UUID;
 
@@ -20,7 +19,6 @@ import java.util.UUID;
 @Getter
 @Setter
 public class Choice {
-
     @Id
     @GeneratedValue
     private UUID id;

@@ -3,7 +3,6 @@ package com.worch.model.entity;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
-
 import java.time.OffsetDateTime;
 import java.util.UUID;
 
@@ -17,7 +16,6 @@ import java.util.UUID;
         name = "uk_choice_user",
         columnNames = {"choice_id", "user_id"}))
 public class Vote {
-
     @Id
     @GeneratedValue
     private UUID id;

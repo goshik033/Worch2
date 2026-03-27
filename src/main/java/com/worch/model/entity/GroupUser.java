@@ -2,7 +2,6 @@ package com.worch.model.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-
 import java.util.UUID;
 
 @Entity
@@ -14,7 +13,6 @@ import java.util.UUID;
 @Table(name = "group_user",
         uniqueConstraints = @UniqueConstraint(name = "uk_group_user",
                 columnNames = {"group_id", "user_id"}))
-
 public class GroupUser {
     @Id
     @GeneratedValue
@@ -27,5 +25,4 @@ public class GroupUser {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
-
 }

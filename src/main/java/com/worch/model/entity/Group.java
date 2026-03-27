@@ -3,7 +3,6 @@ package com.worch.model.entity;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
-
 import java.time.OffsetDateTime;
 import java.util.Set;
 import java.util.UUID;
@@ -23,7 +22,6 @@ import java.util.UUID;
 @NoArgsConstructor
 @Table(name = "group")
 public class Group {
-
     @Id
     @GeneratedValue
     private UUID id;

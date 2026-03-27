@@ -2,7 +2,6 @@ package com.worch.model.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-
 import java.util.UUID;
 
 @Entity
@@ -15,7 +14,6 @@ import java.util.UUID;
         name = "uk_choice_position",
         columnNames = {"choice_id", "position"}
 ))
-
 public class ChoiceOption {
     @Id
     @GeneratedValue
@@ -30,6 +28,4 @@ public class ChoiceOption {
 
     @Column(nullable = false)
     private int position;
-
-
 }

@@ -1,27 +1,22 @@
-package com.worch.model.dto.request;
+package com.worch.model.dto.request.channel;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
-import lombok.*;
 
-@Getter
-@Setter
-@AllArgsConstructor
-@NoArgsConstructor
-@Builder
-public class CreateChannelRequest {
-    @NotBlank(message = "Название обязательно для заполнения")
-    @Size(max = 100, message = "Название канала должно содержать не более 100 символов")
-    private String name;
 
-    @Size(max = 1000, message = "Описание должно содержать не более 1000 символов")
-    private String description;
+public record CreateChannelRequest(
+        @NotBlank(message = "Название обязательно для заполнения")
+        @Size(max = 100, message = "Название канала должно содержать не более 100 символов")
+        String name,
 
-    private boolean isPrivate;
+        @Size(max = 1000, message = "Описание должно содержать не более 1000 символов")
+        String description,
 
-    @Size(min = 8, max = 255, message = "Пароль должен содержать от 8 до 255 символов")
-    private String password;
+        boolean isPrivate,
 
-    private boolean ageRestricted;
+        @Size(min = 8, max = 255, message = "Пароль должен содержать от 8 до 255 символов")
+        String password,
 
+        boolean ageRestricted
+) {
 }

@@ -1,47 +1,76 @@
 package com.worch.controllers;
 
 import com.worch.mapper.UserMapper;
-import com.worch.model.dto.response.ErrorResponse;
-import com.worch.model.dto.response.UserProfileResponse;
+import com.worch.model.dto.request.user.UpdateUserPasswordRequest;
+import com.worch.model.dto.request.user.UpdateUserRequest;
+import com.worch.model.dto.response.UserResponseDto;
 import com.worch.service.UserService;
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.media.Content;
-import io.swagger.v3.oas.annotations.media.Schema;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
-import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/v1")
+@RequestMapping("/api/v1/users")
 @RequiredArgsConstructor
-@Tag(name = "User API")
+
 public class UserController {
 
     private final UserService userService;
     private final UserMapper userMapper;
 
-    @Operation(
-            summary = "Получить профиль пользователя",
-            description = "Возвращает профиль пользователя по его уникальному идентификатору"
-    )
-    @ApiResponses(value = {
-            @ApiResponse(responseCode = "200", description = "Профиль успешно найден",
-                    content = @Content(mediaType = "application/json",
-                            schema = @Schema(implementation = UserProfileResponse.class))),
-            @ApiResponse(responseCode = "404", description = "Пользователь не найден",
-                    content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
-            @ApiResponse(responseCode = "400", description = "Некорректный ID",
-                    content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
-    })
-    @GetMapping("/profile")
-    public ResponseEntity<UserProfileResponse> getProfile(@RequestParam String id){
-        UserProfileResponse profile = userMapper.toUserProfileResponse(userService.getUserById(id));
-        return ResponseEntity.ok(profile);
+    @GetMapping("/me")
+    public ResponseEntity<UserResponseDto> getCurrentUser(Authentication authentication) {
+
+        UserResponseDto user = userMapper.toDto(userService.getByLogin(authentication.getName()));
+        return ResponseEntity.ok(user);
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<UserResponseDto> getUserById(@PathVariable UUID id) {
+
+        UserResponseDto user = userMapper.toDto(userService.getById(id));
+        return ResponseEntity.ok(user);
+    }
+    @GetMapping("/search")
+    public ResponseEntity<Page<UserResponseDto>> searchUsers(@RequestParam String q, Pageable pageable) {
+
+        Page<UserResponseDto> users = userService.search(q,  pageable).map(userMapper::toDto);
+        return ResponseEntity.ok(users);
+    }
+    @GetMapping
+    public ResponseEntity<Page<UserResponseDto>> getAll( Pageable pageable) {
+
+        Page<UserResponseDto> users = userService.getAll( pageable).map(userMapper::toDto);
+        return ResponseEntity.ok(users);
+    }
+
+    @DeleteMapping("/me")
+    public ResponseEntity<Void>  deleteUser(Authentication authentication) {
+
+        userService.delete(authentication.getName());
+        return ResponseEntity.noContent().build();
+    }
+
+    @PatchMapping("/me")
+    public ResponseEntity<UserResponseDto> updateCurrentUser(
+            Authentication authentication,
+            @RequestBody @Valid UpdateUserRequest request) {
+
+        UserResponseDto user = userMapper.toDto(userService.update(authentication.getName(), request));
+        return ResponseEntity.ok(user);
+    }
+    @PatchMapping("/me/password")
+    public ResponseEntity<UserResponseDto> updateCurrentUserPassword(
+            Authentication authentication,
+            @RequestBody @Valid UpdateUserPasswordRequest request) {
+
+        UserResponseDto user = userMapper.toDto(userService.updatePassword(authentication.getName(), request));
+        return ResponseEntity.ok(user);
     }
 }

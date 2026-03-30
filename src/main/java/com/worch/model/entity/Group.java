@@ -20,7 +20,7 @@ import java.util.UUID;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Table(name = "group")
+@Table(name = "\"group\"")
 public class Group {
     @Id
     @GeneratedValue

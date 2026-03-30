@@ -1,67 +1,78 @@
 package com.worch.service;
 
-import com.worch.model.dto.response.GroupDTO;
-import com.worch.model.dto.response.GroupOwnerDto;
+import com.worch.exceptions.GroupNotFoundException;
+import com.worch.model.dto.request.CreateGroupRequest;
+import com.worch.model.dto.request.UpdateGroupRequest;
 import com.worch.model.entity.Group;
 import com.worch.model.entity.User;
 import com.worch.repository.GroupRepository;
-import com.worch.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
-import lombok.Setter;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.util.*;
-import java.util.function.Function;
-import java.util.stream.Collectors;
+import java.util.UUID;
 
-@Setter
 @Service
 @RequiredArgsConstructor
 public class GroupService {
 
     private final GroupRepository groupRepository;
-    private final UserRepository userRepository;
+    private final UserService userService;
 
-    public List<GroupDTO> getGroups() {
-        List<Group> groups = groupRepository.findAll();
+    @Transactional(readOnly = true)
+    public Group getById(UUID id, String login) {
+        User owner = userService.getByLogin(login);
 
-        if (groups.isEmpty()) {
-            return Collections.emptyList();
-        }
-
-        Set<UUID> ownerIDs = groups.stream()
-                .map(Group::getId)
-                .collect(Collectors.toSet());
-
-        Map<UUID, User> ownersMap = userRepository.findAllById(ownerIDs).stream().
-                collect(Collectors.toMap(User::getId, Function.identity()));
-
-        return groups.stream()
-                .map(group -> toGroupDto(group, ownersMap))
-                .collect(Collectors.toList());
+        return groupRepository.findByIdAndOwnerId(id, owner.getId())
+                .orElseThrow(() -> new GroupNotFoundException("Группа с id " + id + " не найдена"));
     }
 
-    private GroupDTO toGroupDto(Group group, Map<UUID, User> ownersMap) {
-        User owner = ownersMap.get(group.getOwnerId());
+    @Transactional
+    public Group create(CreateGroupRequest request, String login) {
+        User owner = userService.getByLogin(login);
 
-        if (owner == null) {
-            throw new IllegalStateException("Владелец группы не найден: " + group.getId());
+        Group parent = null;
+        if (request.parentId() != null) {
+            parent = groupRepository.findByIdAndOwnerId(request.parentId(), owner.getId())
+                    .orElseThrow(() -> new GroupNotFoundException(
+                            "Родительская группа с id " + request.parentId() + " не найдена"
+                    ));
         }
 
-        GroupOwnerDto ownerDto = new GroupOwnerDto(
-                owner.getId(),
-                getFullName(owner.getFirstName(), owner.getLastName())
-        );
+        Group group = Group.builder()
+                .name(request.name())
+                .owner(owner)
+                .parent(parent)
+                .build();
 
-        return new GroupDTO(
-                group.getId(),
-                group.getName(),
-                ownerDto,
-                group.getCreatedAt()
-        );
+        return groupRepository.save(group);
     }
 
-    private String getFullName(String firstName, String lastName) {
-        return firstName + " " + lastName;
+    @Transactional
+    public Group update(UUID id, UpdateGroupRequest request, String login) {
+        User owner = userService.getByLogin(login);
+
+        Group group = groupRepository.findByIdAndOwnerId(id, owner.getId())
+                .orElseThrow(() -> new GroupNotFoundException("Группа с id " + id + " не найдена"));
+
+        if (hasText(request.name())) {
+            group.setName(request.name());
+        }
+
+        return groupRepository.save(group);
+    }
+
+    @Transactional
+    public void delete(UUID id, String login) {
+        User owner = userService.getByLogin(login);
+
+        Group group = groupRepository.findByIdAndOwnerId(id, owner.getId())
+                .orElseThrow(() -> new GroupNotFoundException("Группа с id " + id + " не найдена"));
+
+        groupRepository.delete(group);
+    }
+
+    private boolean hasText(String value) {
+        return value != null && !value.isBlank();
     }
 }

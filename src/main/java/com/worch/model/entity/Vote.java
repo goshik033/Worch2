@@ -2,7 +2,7 @@ package com.worch.model.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-
+import org.hibernate.annotations.CreationTimestamp;
 import java.time.OffsetDateTime;
 import java.util.UUID;
 
@@ -12,23 +12,27 @@ import java.util.UUID;
 @AllArgsConstructor
 @Getter
 @Setter
-@Table(name = "vote")
+@Table(name = "vote", uniqueConstraints = @UniqueConstraint(
+        name = "uk_choice_user",
+        columnNames = {"choice_id", "user_id"}))
 public class Vote {
-
     @Id
-    @GeneratedValue(generator = "UUID")
-    @Column(name = "id")
+    @GeneratedValue
     private UUID id;
 
-    @Column(name = "choice_id")
-    private UUID choiceId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "choice_id", nullable = false)
+    private Choice choice;
 
-    @Column(name = "option_id")
-    private UUID optionId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "option_id", nullable = false)
+    private ChoiceOption option;
 
-    @Column(name = "user_id")
-    private UUID userId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", nullable = false)
+    private User user;
 
-    @Column(name = "voted_at")
+    @CreationTimestamp
+    @Column(name = "voted_at", nullable = false, updatable = false)
     private OffsetDateTime votedAt;
 }

@@ -1,31 +1,35 @@
 package com.worch.model.entity;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
-import lombok.Setter;
-
+import lombok.*;
 import java.util.UUID;
 
 @Entity
 @Getter
 @Setter
 @AllArgsConstructor
-@RequiredArgsConstructor
-@Table(name = "stack_item")
+@Builder
+@NoArgsConstructor
+@Table(name = "stack_item", uniqueConstraints = {
+        @UniqueConstraint(
+                name = "uk_stack_position",
+                columnNames = {"stack_id", "position"}),
+        @UniqueConstraint(
+                name = "uk_stack_choice",
+                columnNames = {"stack_id", "choice_id"})})
 public class StackItem {
-
     @Id
     @GeneratedValue
     private UUID id;
 
-    @Column(name = "stack_id")
-    private UUID stackId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "stack_id", nullable = false)
+    private Stack stack;
 
-    @Column(name = "choice_id")
-    private UUID choiceId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "choice_id", nullable = false)
+    private Choice choice;
 
-    private Integer position;
-
+    @Column(nullable = false)
+    private int position;
 }

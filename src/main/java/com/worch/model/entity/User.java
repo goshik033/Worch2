@@ -1,17 +1,10 @@
 package com.worch.model.entity;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
+import lombok.*;
+import org.hibernate.annotations.CreationTimestamp;
 import java.time.OffsetDateTime;
 import java.util.UUID;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
 
 @Entity
 @Table(name = "\"user\"")
@@ -21,30 +14,29 @@ import lombok.Setter;
 @AllArgsConstructor
 @Builder
 public class User {
-
     @Id
     @GeneratedValue
-    @Column(columnDefinition = "UUID")
     private UUID id;
 
-    @Column()
+    @Column(unique = true, nullable = false, length = 20)
     private String phone;
 
-    @Column(unique = true, nullable = false)
+    @Column(unique = true, nullable = false, length = 50)
     private String login;
 
     @Column(nullable = false)
     private String password;
 
-    @Column
+    @Column(unique = true, nullable = false)
     private String email;
 
-    @Column()
+    @Column(name = "first_name", nullable = false, length = 50)
     private String firstName;
 
-    @Column()
+    @Column(name = "last_name", nullable = false, length = 50)
     private String lastName;
 
-    @Column()
+    @CreationTimestamp
+    @Column(name = "created_at", nullable = false, updatable = false)
     private OffsetDateTime createdAt;
 }

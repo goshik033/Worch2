@@ -1,32 +1,46 @@
 package com.worch.model.entity;
 
 import jakarta.persistence.*;
-import lombok.Getter;
-import lombok.Setter;
-import lombok.extern.slf4j.Slf4j;
-
-import java.time.Instant;
+import lombok.*;
+import org.hibernate.annotations.CreationTimestamp;
+import java.time.OffsetDateTime;
+import java.util.Set;
 import java.util.UUID;
 
-@Slf4j
+@NamedEntityGraph(
+        name = "groupWithMembers",
+        attributeNodes = @NamedAttributeNode(value = "members",
+                subgraph = "membersWithUsers"),
+        subgraphs = @NamedSubgraph(name = "membersWithUsers",
+                attributeNodes = @NamedAttributeNode(value = "user"))
+)
 @Entity
 @Getter
 @Setter
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
 @Table(name = "group")
 public class Group {
-
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue
     private UUID id;
 
+    @Column(nullable = false, length = 100)
     private String name;
 
-    @Column(name = "owner_id")
-    private UUID ownerId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "owner_id", nullable = false)
+    private User owner;
 
-    @Column(name = "parent_id")
-    private UUID parentId;
+    @OneToMany(mappedBy = "group", cascade = CascadeType.ALL)
+    private Set<GroupUser> members;
 
-    @Column(name = "created_at")
-    private Instant createdAt;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "parent_id")
+    private Group parent;
+
+    @CreationTimestamp
+    @Column(name = "created_at", nullable = false, updatable = false)
+    private OffsetDateTime createdAt;
 }

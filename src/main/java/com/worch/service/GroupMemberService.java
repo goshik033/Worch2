@@ -9,12 +9,13 @@ import com.worch.model.entity.User;
 import com.worch.repository.GroupRepository;
 import com.worch.repository.GroupUserRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import java.util.List;
 import java.util.UUID;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class GroupMemberService {
@@ -33,6 +34,8 @@ public class GroupMemberService {
         User userToAdd = userService.getById(request.userId());
 
         if (groupUserRepository.existsByGroupIdAndUserId(group.getId(), userToAdd.getId())) {
+            log.warn("Попытка повторно добавить пользователя в группу, groupId={}, userId={}, ownerLogin={}",
+                    groupId, userToAdd.getId(), login);
             throw new BadRequestException("Пользователь уже состоит в группе");
         }
 
@@ -42,6 +45,8 @@ public class GroupMemberService {
                 .build();
 
         groupUserRepository.save(groupUser);
+        log.info("Пользователь добавлен в группу, groupId={}, userId={}, ownerLogin={}",
+                groupId, userToAdd.getId(), login);
         return userToAdd;
     }
 
@@ -56,6 +61,8 @@ public class GroupMemberService {
                 .orElseThrow(() -> new BadRequestException("Пользователь не состоит в группе"));
 
         groupUserRepository.delete(groupUser);
+        log.info("Пользователь удалён из группы, groupId={}, userId={}, ownerLogin={}",
+                groupId, userId, login);
     }
 
     @Transactional(readOnly = true)

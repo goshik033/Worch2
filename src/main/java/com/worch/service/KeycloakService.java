@@ -3,9 +3,8 @@ package com.worch.service;
 import com.worch.config.OAuth2Properties;
 import com.worch.exceptions.KeycloakOperationException;
 import com.worch.model.dto.request.RegisterRequest;
+import com.worch.model.dto.request.user.UpdateUserRequest;
 import jakarta.ws.rs.core.Response;
-import java.util.Collections;
-import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.keycloak.admin.client.Keycloak;
@@ -15,6 +14,7 @@ import org.keycloak.representations.idm.RoleRepresentation;
 import org.keycloak.representations.idm.UserRepresentation;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import java.util.Collections;
 
 @Slf4j
 @Service
@@ -25,26 +25,73 @@ public class KeycloakService {
     private String defaultRole;
 
     private final Keycloak keycloakAdmin;
-    private final OAuth2Properties oauth2Properties;
+    private final OAuth2Properties oAuth2Properties;
 
 
-    public void createUser(RegisterRequest request) {
+    public String createUser(RegisterRequest request) {
         UserRepresentation userRep = buildUserRepresentation(request);
         String userId = createUserInKeycloak(userRep);
         assignDefaultRole(userId);
-        log.debug("Пользователь '{}' создан в Keycloak с ролью '{}'", request.login(), defaultRole);
+        return userId;
     }
 
-    public void rollbackUserCreation(String login) {
+    public void updatePasswordById(String keycloakUserId, String newPassword) {
         try {
-            List<UserRepresentation> users = getRealmResource().users().search(login);
-            if (!users.isEmpty()) {
-                getRealmResource().users().delete(users.get(0).getId());
-                log.debug("Откат: пользователь '{}' удалён из Keycloak", login);
-            }
+            log.debug("Обновление пароля пользователя в Keycloak, userId={}", keycloakUserId);
+
+            getRealmResource()
+                    .users()
+                    .get(keycloakUserId)
+                    .resetPassword(createPasswordCredential(newPassword));
         } catch (Exception e) {
-            log.error("Не удалось откатить создание пользователя {}: {}", login, e.getMessage());
-            throw new KeycloakOperationException("Не удалось откатить создание пользователя", 500);
+            log.error("Ошибка обновления пароля в Keycloak, userId={}: {}", keycloakUserId, e.getMessage(), e);
+            throw new KeycloakOperationException(
+                    "Ошибка обновления пароля в Keycloak: " + e.getMessage(),
+                    500
+            );
+        }
+    }
+
+    public void updateUserById(String keycloakUserId, UpdateUserRequest request) {
+        try {
+            var userResource = getRealmResource().users().get(keycloakUserId);
+            UserRepresentation userRep = userResource.toRepresentation();
+
+            if (hasText(request.email())) {
+                userRep.setEmail(request.email());
+            }
+            if (hasText(request.firstName())) {
+                userRep.setFirstName(request.firstName());
+            }
+            if (hasText(request.lastName())) {
+                userRep.setLastName(request.lastName());
+            }
+            log.debug("Обновление пользователя в Keycloak, userId={}, email={}, firstName={}, lastName={}",
+                    keycloakUserId, userRep.getEmail(), userRep.getFirstName(), userRep.getLastName());
+            userResource.update(userRep);
+        } catch (Exception e) {
+            log.error("Ошибка обновления пользователя в Keycloak, userId={}: {}", keycloakUserId, e.getMessage(), e);
+            throw new KeycloakOperationException(
+                    "Ошибка обновления пользователя в Keycloak: " + e.getMessage(),
+                    500
+            );
+        }
+    }
+
+    private boolean hasText(String value) {
+        return value != null && !value.isBlank();
+    }
+
+    public void rollbackUserCreationById(String userId) {
+        try {
+            log.warn("Откат создания пользователя в Keycloak, userId={}", userId);
+            getRealmResource().users().delete(userId);
+        } catch (Exception e) {
+            log.error("Не удалось откатить создание пользователя, userId={}: {}", userId, e.getMessage(), e);
+            throw new KeycloakOperationException(
+                    "Не удалось откатить создание пользователя: " + e.getMessage(),
+                    500
+            );
         }
     }
 
@@ -71,9 +118,14 @@ public class KeycloakService {
         try (Response response = getRealmResource().users().create(user)) {
             validateResponse(response);
             return extractUserId(response);
+        } catch (KeycloakOperationException e) {
+            throw e;
         } catch (Exception e) {
-            log.error("Ошибка при создании пользователя в Keycloak: {}", e.getMessage());
-            throw new KeycloakOperationException("Ошибка при создании пользователя в Keycloak", 500);
+            log.error("Ошибка при создании пользователя в Keycloak: {}", e.getMessage(), e);
+            throw new KeycloakOperationException(
+                    "Ошибка при создании пользователя в Keycloak: " + e.getMessage(),
+                    500
+            );
         }
     }
 
@@ -81,9 +133,8 @@ public class KeycloakService {
         try {
             RoleRepresentation role = getRoleRepresentation();
             getRealmResource().users().get(userId).roles().realmLevel().add(Collections.singletonList(role));
-            log.debug("Роль '{}' успешно назначена пользователю с userId: {}", defaultRole, userId);
         } catch (Exception e) {
-            log.error("Ошибка назначения роли '{}' пользователю {}: {}", defaultRole, userId, e.getMessage());
+            log.error("Ошибка назначения роли пользователю, userId={}: {}", userId, e.getMessage(), e);
             throw new KeycloakOperationException("Ошибка назначения роли пользователю: " + e.getMessage(), 500);
         }
     }
@@ -99,10 +150,9 @@ public class KeycloakService {
     private void validateResponse(Response response) {
         if (response.getStatus() != Response.Status.CREATED.getStatusCode()) {
             String error = response.readEntity(String.class);
-            log.error("Ошибка Keycloak API ({}): {}", response.getStatus(), error);
+            log.warn("Keycloak вернул неуспешный response: status={}, body={}", response.getStatus(), error);
             throw new KeycloakOperationException("Ошибка Keycloak API: " + error, response.getStatus());
         }
-        log.debug("Ответ Keycloak: пользователь создан успешно (HTTP {})", response.getStatus());
     }
 
     private String extractUserId(Response response) {
@@ -114,6 +164,6 @@ public class KeycloakService {
     }
 
     private RealmResource getRealmResource() {
-        return keycloakAdmin.realm(oauth2Properties.getRealm());
+        return keycloakAdmin.realm(oAuth2Properties.getRealm());
     }
 }

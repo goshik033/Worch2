@@ -9,16 +9,13 @@ public record UpdateUserRequest(
         @Pattern(regexp = "^\\+?[0-9]{10,15}$", message = "Некорректный номер телефона")
         String phone,
 
-        @Size(max = 50, message = "Логин должен содержать не более 50 символов")
-        String login,
-
         @Email(message = "Некорректный email")
         String email,
 
         @Size(max = 50, message = "Имя должно содержать не более 50 символов")
         String firstName,
 
-        @NotBlank(message = "Поле 'lastName' обязательно для заполнения")
+        @Size(max = 50, message = "Фамилия должна содержать не более 50 символов")
         String lastName
 ) {
 }

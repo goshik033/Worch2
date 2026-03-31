@@ -2,7 +2,7 @@ package com.worch.controllers;
 
 import com.worch.mapper.StackMapper;
 import com.worch.model.dto.request.StackChoiceLinkRequest;
-import com.worch.model.dto.response.StackResponseDto;
+import com.worch.model.dto.response.StackResponse;
 import com.worch.service.StackService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -33,7 +33,7 @@ public class StackController {
         description = "Возвращает постраничный список стэков с возможностью пагинации"
     )
     @GetMapping
-    public ResponseEntity<Page<StackResponseDto>> getStacks(
+    public ResponseEntity<Page<StackResponse>> getStacks(
         @Parameter(description = "Параметры пагинации")
         @PageableDefault() Pageable pageable
     ) {

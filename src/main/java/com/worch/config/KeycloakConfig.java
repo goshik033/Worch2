@@ -15,23 +15,13 @@ public class KeycloakConfig {
 
     @Bean
     public Keycloak keycloakAdmin() {
-        String clientId = oAuth2Properties.getClient()
-                .getRegistration()
-                .getKeycloak()
-                .getClientId();
+        String clientId = oAuth2Properties.getClientId();
 
-        String clientSecret = oAuth2Properties.getClient()
-                .getRegistration()
-                .getKeycloak()
-                .getClientSecret();
+        String clientSecret = oAuth2Properties.getClientSecret();
 
-        String issuerUri = oAuth2Properties.getResourceserver()
-                .getJwt()
-                .getIssuerUri();
+        String serverUrl = oAuth2Properties.getAuthServerUrl();
 
-        String[] issuerParts = issuerUri.split("/realms/");
-        String serverUrl = issuerParts[0];
-        String realm = issuerParts[1];
+        String realm = oAuth2Properties.getRealm();
 
         return KeycloakBuilder.builder()
                 .serverUrl(serverUrl)

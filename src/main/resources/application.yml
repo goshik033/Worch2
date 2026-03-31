@@ -44,7 +44,7 @@ spring:
         registration:
           keycloak:
             client-id: springsecurity
-            client-secret: my-fixed-secret
+            client-secret: 5Zx27YQFHbMbXMuM1HK8Ec5vxnAwi6cb
             scope: openid
 
 server:

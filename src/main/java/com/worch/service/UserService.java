@@ -1,39 +1,50 @@
 package com.worch.service;
 
-import com.worch.exceptions.UserNotAuthenticatedException;
 import com.worch.exceptions.UserNotFoundException;
 import com.worch.model.entity.User;
 import com.worch.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-
+import org.springframework.transaction.annotation.Transactional;
 import java.util.UUID;
 
-@Slf4j
 @Service
 @RequiredArgsConstructor
+
 public class UserService {
 
     private final UserRepository userRepository;
 
-    public User getUserById(String id) {
-        return userRepository.findById(UUID.fromString(id))
-                .orElseThrow(() -> new UserNotFoundException("Нет пользователя с таким id: " + id));
+    @Transactional(readOnly = true)
+    public User getById(UUID id) {
+        return userRepository.findById(id)
+                .orElseThrow(() -> new UserNotFoundException("Пользователь с id " + id + " не найден"));
     }
 
-    public UUID getCurrentUserId() {
-        String currentLogin = SecurityContextHolder.getContext()
-                .getAuthentication()
-                .getName();
+    @Transactional(readOnly = true)
+    public User getByLogin(String login) {
+        return userRepository.findByLogin(login)
+                .orElseThrow(() -> new UserNotFoundException("Пользователь с login " + login + " не найден"));
+    }
 
-        if ("anonymousUser".equals(currentLogin)) {
-            throw new UserNotAuthenticatedException("User is not authenticated");
+    @Transactional(readOnly = true)
+    public Page<User> getAll(Pageable pageable) {
+        return userRepository.findAll(pageable);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<User> search(String query, Pageable pageable) {
+        if (!hasText(query)) {
+            return userRepository.findAll(pageable);
         }
+        return userRepository.
+                findAllByLoginContainingIgnoreCaseOrFirstNameContainingIgnoreCaseOrLastNameContainingIgnoreCase(
+                        query, query, query, pageable);
+    }
 
-        return userRepository.findByLogin(currentLogin)
-                .orElseThrow(() -> new UserNotFoundException("Текущий пользователь не найден: " + currentLogin))
-                .getId();
+    private boolean hasText(String value) {
+        return value != null && !value.isBlank();
     }
 }

@@ -5,7 +5,7 @@ import java.time.OffsetDateTime;
 import java.util.UUID;
 
 @Schema(description = "DTO ответа для сущности стэка")
-public record StackResponseDto(
+public record StackResponse(
 
     @Schema(description = "Идентификатор стэка", example = "550e8400-e29b-41d4-a716-446655440000")
     UUID id,

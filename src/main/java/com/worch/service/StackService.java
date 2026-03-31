@@ -35,9 +35,9 @@ public class StackService {
     var stack = getStackOrThrow(stackId);
 
     var stackItem = new StackItem();
-    stackItem.setStackId(stack.getId());
-    stackItem.setChoiceId(choice.getId());
-    stackItem.setPosition(null);
+    stackItem.setStack(stack);
+    stackItem.setChoice(choice);
+    stackItem.setPosition(0);
 
     stackItemRepository.save(stackItem);
   }

@@ -2,7 +2,6 @@ package com.worch.service;
 
 import com.worch.config.OAuth2Properties;
 import lombok.RequiredArgsConstructor;
-import org.keycloak.OAuth2Constants;
 import org.keycloak.admin.client.KeycloakBuilder;
 import org.keycloak.representations.AccessTokenResponse;
 import org.springframework.stereotype.Service;

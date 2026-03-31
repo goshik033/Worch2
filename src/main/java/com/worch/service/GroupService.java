@@ -7,11 +7,12 @@ import com.worch.model.entity.Group;
 import com.worch.model.entity.User;
 import com.worch.repository.GroupRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import java.util.UUID;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class GroupService {
@@ -45,7 +46,10 @@ public class GroupService {
                 .parent(parent)
                 .build();
 
-        return groupRepository.save(group);
+        Group savedGroup = groupRepository.save(group);
+        log.info("Создана группа id={}, ownerLogin={}", savedGroup.getId(), login);
+
+        return savedGroup;
     }
 
     @Transactional
@@ -59,7 +63,10 @@ public class GroupService {
             group.setName(request.name());
         }
 
-        return groupRepository.save(group);
+        Group updatedGroup = groupRepository.save(group);
+        log.info("Обновлена группа id={}, ownerLogin={}", id, login);
+
+        return updatedGroup;
     }
 
     @Transactional
@@ -70,6 +77,7 @@ public class GroupService {
                 .orElseThrow(() -> new GroupNotFoundException("Группа с id " + id + " не найдена"));
 
         groupRepository.delete(group);
+        log.info("Удалена группа id={}, ownerLogin={}", id, login);
     }
 
     private boolean hasText(String value) {

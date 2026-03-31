@@ -12,6 +12,7 @@ import com.worch.model.entity.User;
 import com.worch.repository.ChannelRepository;
 import com.worch.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -19,6 +20,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.UUID;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class ChannelService {
@@ -33,6 +35,7 @@ public class ChannelService {
                 .orElseThrow(() -> new UserNotFoundException("Пользователь с login " + login + " не найден"));
         boolean isPrivate = request.isPrivate();
         if (isPrivate && (request.password() == null || request.password().isBlank())) {
+            log.warn("Попытка создать приватный канал без пароля, login={}", login);
             throw new BadRequestException("Для приватного канала пароль обязателен");
         }
         Channel channel = Channel.builder()
@@ -66,6 +69,7 @@ public class ChannelService {
     public void delete(UUID id) {
         Channel channel = getById(id);
         channelRepository.delete(channel);
+        log.info("Удалён канал id={}", id);
     }
 
     @Transactional
@@ -82,6 +86,7 @@ public class ChannelService {
 
         channel.setAgeRestricted(request.ageRestricted());
 
+        log.debug("Обновление канала id={}", id);
         return channelRepository.save(channel);
     }
 
@@ -92,6 +97,7 @@ public class ChannelService {
         boolean isPrivate = request.isPrivate();
 
         if (isPrivate && (request.password() == null || request.password().isBlank())) {
+            log.warn("Попытка сделать канал приватным без пароля, channelId={}", id);
             throw new BadRequestException("Для приватного канала пароль обязателен");
         }
 
@@ -102,7 +108,7 @@ public class ChannelService {
         } else {
             channel.setPassword(null);
         }
-
+        log.info("Изменена приватность канала id={}, isPrivate={}", id, isPrivate);
         return channelRepository.save(channel);
     }
 
@@ -125,10 +131,10 @@ public class ChannelService {
     }
 
     @Transactional(readOnly = true)
-    public Page<Channel> search(String query, Pageable pageable) {
+    public Page<Channel> search(String q, Pageable pageable) {
         return channelRepository.findAllByNameContainingIgnoreCaseOrDescriptionContainingIgnoreCase(
-                query,
-                query,
+                q,
+                q,
                 pageable
         );
     }

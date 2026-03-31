@@ -17,6 +17,4 @@ public interface ChannelRepository extends JpaRepository<Channel, UUID> {
             String q2,
             Pageable pageable
     );
-
-    Page<Channel> findAll(Pageable pageable);
 }

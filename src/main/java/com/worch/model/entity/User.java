@@ -15,17 +15,17 @@ import java.util.UUID;
 @Builder
 public class User {
     @Id
-    @GeneratedValue
+    @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
+
+    @Column(name = "keycloak_user_id", unique = true, nullable = false, length = 64)
+    private String keycloakUserId;
 
     @Column(unique = true, nullable = false, length = 20)
     private String phone;
 
     @Column(unique = true, nullable = false, length = 50)
     private String login;
-
-    @Column(nullable = false)
-    private String password;
 
     @Column(unique = true, nullable = false)
     private String email;

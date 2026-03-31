@@ -3,7 +3,6 @@ package com.worch.config;
 import com.worch.repository.ChoiceRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
-
 import java.util.UUID;
 
 @Component
